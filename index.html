@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세계시간 · 시차 계산기 (미국시간·뉴욕시간·베트남·캐나다·호주 지금 몇 시)</title>
+<meta name="description" content="미국(뉴욕·LA·시카고), 캐나다(토론토·밴쿠버), 베트남, 호주, 런던 등 38개 도시의 지금 시각과 한국과의 시차를 서머타임까지 반영해 보여줍니다. 한국 시간 ↔ 현지 시간 변환, 두 도시 회의 가능 시간표, 2026~2028 서머타임 날짜, 2026년 바뀐 밴쿠버·캘거리 시간까지.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/world-time/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="세계시간 · 시차 계산기 — 미국·캐나다·베트남·호주 지금 몇 시">
+<meta property="og:description" content="38개 도시 현재 시각과 한국 시차, 서머타임 자동 반영. 한국↔현지 시간 변환과 회의 시간표.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/world-time/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.05rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; min-width:0; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:7px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; }
+  .sub { color:#59636e; font-size:.88rem; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; margin-top:12px; }
+  .city { border:1px solid #eaeef2; border-radius:10px; padding:8px 10px; }
+  .city b { display:block; font-size:.95rem; }
+  .city .t { font-size:1.45rem; font-weight:700; color:var(--c); font-variant-numeric:tabular-nums; }
+  .dst { display:inline-block; font-size:.75rem; background:#ddf4ff; color:#0969da; border-radius:6px; padding:0 5px; margin-left:4px; }
+  .now { font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; }
+  .mt td, .mt th { text-align:center; padding:4px 2px; font-variant-numeric:tabular-nums; }
+  .mt tr.ok td { background:#dafbe1; font-weight:600; }
+  .mt tr.half td { background:#fff8c5; }
+  .next { color:var(--c); font-weight:600; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>세계시간 · 시차 계산기</h1>
+<p class="sub">미국·캐나다·베트남·호주·유럽 등 38개 도시의 <b>지금 시각</b>과 <b>한국과의 시차</b>를 보여줍니다. 서머타임(일광절약시간)은 나라별 규칙대로 자동 반영하고, 2026년 영구 서머타임으로 바뀐 <b>밴쿠버·캘거리</b>도 새 기준으로 계산합니다. 아래에서 한국 시간 ↔ 현지 시간을 바꾸거나 두 도시가 함께 일하는 시간대를 찾을 수 있습니다.</p>
+
+<section class="card" aria-label="지금 세계 시각">
+  <b>① 지금 몇 시? (한국 기준 시차)</b>
+  <div class="now" id="seoul">--:--:--</div>
+  <div class="sub" id="seoulDate">서울(한국 표준시 KST, UTC+9) · 한국은 서머타임이 없습니다</div>
+  <label for="q">도시 찾기</label>
+  <input id="q" type="search" placeholder="예: 뉴욕, 베트남, 시드니, 캐나다" autocomplete="off">
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="card" aria-label="시간 변환">
+  <b>② 한국 시간 ↔ 현지 시간 변환</b>
+  <p class="sub" style="margin:4px 0 0">기준 도시와 날짜·시각을 넣으면 그때 다른 도시는 몇 월 며칠 몇 시인지 보여줍니다. 날짜가 바뀌면 서머타임 여부도 그 날짜 기준으로 다시 계산합니다.</p>
+  <div class="row">
+    <div><label for="from">기준 도시</label><select id="from"></select></div>
+    <div><label for="to">볼 도시</label><select id="to"><option value="*">전체 도시</option></select></div>
+  </div>
+  <div class="row">
+    <div><label for="cd">날짜</label><input id="cd" type="date"></div>
+    <div><label for="ct">시각</label><input id="ct" type="time" value="09:00"></div>
+  </div>
+  <table id="conv"></table>
+  <p class="sub" id="convNote"></p>
+</section>
+
+<section class="card" aria-label="회의 시간 찾기">
+  <b>③ 회의·통화 가능한 시간 찾기</b>
+  <p class="sub" style="margin:4px 0 0">두 도시의 하루 24시간을 나란히 놓고, 양쪽 모두 업무 시간(9시~18시)인 때를 초록색, 한쪽만 이른 아침·저녁(7~9시, 18~22시)인 때를 노란색으로 표시합니다.</p>
+  <div class="row">
+    <div><label for="ma">도시 1</label><select id="ma"></select></div>
+    <div><label for="mb">도시 2</label><select id="mb"></select></div>
+  </div>
+  <label for="md">날짜 (도시 1 기준)</label><input id="md" type="date">
+  <p class="next" id="mnote"></p>
+  <div style="max-height:420px;overflow:auto"><table class="mt" id="mt"></table></div>
+</section>
+
+<article>
+<h2>미국 시간과 한국 시차 (겨울·여름)</h2>
+<p>미국은 본토에만 시간대가 4개(동부·중부·산악·서부) 있고, 알래스카와 하와이까지 더하면 6개입니다. 한국은 미국보다 <b>항상 하루가 먼저</b> 시작합니다. 뉴욕은 겨울에 한국보다 <b>14시간</b>, 서머타임 기간(3월~11월)에는 <b>13시간</b> 늦습니다. 그래서 한국에서 밤 11시에 전화하면 뉴욕은 겨울엔 같은 날 오전 9시, 여름엔 오전 10시입니다.</p>
+<table>
+<tr><th>도시</th><th>겨울 (11월~3월)</th><th>여름 (3월~11월)</th></tr>
+<tr><td>뉴욕·워싱턴 <span class="sub">미국 동부</span></td><td>14시간 늦음</td><td>13시간 늦음</td></tr>
+<tr><td>시카고·댈러스 <span class="sub">미국 중부</span></td><td>15시간 늦음</td><td>14시간 늦음</td></tr>
+<tr><td>덴버 <span class="sub">미국 산악</span></td><td>16시간 늦음</td><td>15시간 늦음</td></tr>
+<tr><td>피닉스 <span class="sub">애리조나, 서머타임 없음</span></td><td>16시간 늦음</td><td>16시간 늦음</td></tr>
+<tr><td>LA·샌프란시스코·시애틀 <span class="sub">미국 서부</span></td><td>17시간 늦음</td><td>16시간 늦음</td></tr>
+<tr><td>앵커리지 <span class="sub">알래스카</span></td><td>18시간 늦음</td><td>17시간 늦음</td></tr>
+<tr><td>호놀룰루 <span class="sub">하와이, 서머타임 없음</span></td><td>19시간 늦음</td><td>19시간 늦음</td></tr>
+<tr><td>토론토·몬트리올 <span class="sub">캐나다 동부</span></td><td>14시간 늦음</td><td>13시간 늦음</td></tr>
+<tr><td>밴쿠버 <span class="sub">캐나다 BC주, 2026년부터 연중 고정</span></td><td>16시간 늦음</td><td>16시간 늦음</td></tr>
+<tr><td>캘거리·에드먼턴 <span class="sub">캐나다 앨버타주, 2026년부터 연중 고정</span></td><td>15시간 늦음</td><td>15시간 늦음</td></tr>
+</table>
+<p class="sub">겨울·여름 값은 2027년 1월 15일과 7월 15일 기준으로 계산한 값입니다. 괌·사이판은 반대로 한국보다 1시간 <b>빠릅니다</b>(UTC+10, 서머타임 없음).</p>
+
+<h2>2026년부터 밴쿠버·캘거리 시차가 바뀌었습니다</h2>
+<p>캐나다 <b>브리티시컬럼비아주(밴쿠버·빅토리아)</b>와 <b>앨버타주(캘거리·에드먼턴)</b>는 2026년 3월 8일 시계를 마지막으로 1시간 앞당긴 뒤, 2026년 11월 1일에 되돌리지 않고 <b>서머타임 시각을 1년 내내</b> 쓰기로 했습니다. 그래서 2026년 겨울부터 밴쿠버는 UTC−7로 한국보다 <b>16시간</b>(예전 겨울 17시간), 캘거리는 UTC−6으로 <b>15시간</b>(예전 16시간) 늦습니다. 겨울에는 밴쿠버가 바로 아래 시애틀·LA보다 1시간 빠른 셈입니다.</p>
+<p>휴대폰·컴퓨터의 시간대 자료가 업데이트되지 않았거나 예전 규칙으로 만든 세계시계는 이 겨울 시차를 1시간 틀리게 보여줄 수 있습니다. 이 계산기는 기기 자료에 기대지 않고 주정부 발표 규칙을 직접 넣어 계산합니다. 워킹홀리데이·유학 중인 가족과 통화 시간을 잡을 때 특히 확인하세요.</p>
+
+<h2>서머타임(일광절약시간) 날짜 2026~2028</h2>
+<p>서머타임은 여름에 시계를 1시간 앞당겨 저녁 해를 길게 쓰는 제도입니다. 서머타임이 시작되면 그 나라와 한국의 시차가 1시간 <b>줄고</b>(북반구), 끝나면 다시 1시간 늘어납니다. 호주·뉴질랜드는 남반구라 계절이 반대여서, 한국의 겨울에 서머타임을 하고 시차가 1시간 <b>커집니다</b>(시드니 겨울 1시간 빠름 → 서머타임 중 2시간 빠름).</p>
+<table>
+<tr><th>지역</th><th>2026</th><th>2027</th><th>2028</th></tr>
+<tr><td>미국·캐나다<br><span class="sub">시작 ~ 끝(현지 새벽 2시)</span></td><td>3/8 ~ 11/1</td><td>3/14 ~ 11/7</td><td>3/12 ~ 11/5</td></tr>
+<tr><td>영국·유럽<br><span class="sub">시작 ~ 끝(UTC 1시)</span></td><td>3/29 ~ 10/25</td><td>3/28 ~ 10/31</td><td>3/26 ~ 10/29</td></tr>
+<tr><td>호주 시드니·멜버른<br><span class="sub">끝 / 시작</span></td><td>4/5 끝 / 10/4 시작</td><td>4/4 끝 / 10/3 시작</td><td>4/2 끝 / 10/1 시작</td></tr>
+<tr><td>뉴질랜드<br><span class="sub">끝 / 시작</span></td><td>4/5 끝 / 9/27 시작</td><td>4/4 끝 / 9/26 시작</td><td>4/2 끝 / 9/24 시작</td></tr>
+</table>
+<p>규칙은 미국·캐나다 <b>3월 둘째 일요일 ~ 11월 첫째 일요일</b>, 유럽 <b>3월 마지막 일요일 ~ 10월 마지막 일요일</b>, 호주 동남부 <b>10월 첫째 일요일 ~ 4월 첫째 일요일</b>, 뉴질랜드 <b>9월 마지막 일요일 ~ 4월 첫째 일요일</b>입니다. 미국 애리조나·하와이, 호주 퀸즐랜드(브리즈번)·서호주(퍼스), 아시아 대부분 나라와 멕시코(2022년 폐지)·브라질(2019년 폐지)은 서머타임이 없습니다.</p>
+<p>미국 하원은 2026년 7월 서머타임을 연중 고정하는 「Sunshine Protection Act」를 통과시켰지만, 상원을 통과하지 않아 아직 법이 아닙니다(2026-12-08 확인). 법이 바뀌면 이 계산기도 고칩니다.</p>
+
+<h2>아시아·유럽·오세아니아 시차 한눈에</h2>
+<table>
+<tr><th>도시</th><th>한국과 시차</th></tr>
+<tr><td>도쿄·오사카 (일본)</td><td>같음</td></tr>
+<tr><td>베이징·상하이·홍콩·타이베이·싱가포르·마닐라·발리·퍼스</td><td>1시간 늦음</td></tr>
+<tr><td>하노이·호찌민·다낭 (베트남)·방콕·자카르타</td><td>2시간 늦음</td></tr>
+<tr><td>뉴델리·뭄바이 (인도)</td><td>3시간 30분 늦음</td></tr>
+<tr><td>두바이</td><td>5시간 늦음</td></tr>
+<tr><td>모스크바·이스탄불</td><td>6시간 늦음</td></tr>
+<tr><td>파리·베를린·로마</td><td>8시간 늦음 (서머타임 중 7시간)</td></tr>
+<tr><td>런던</td><td>9시간 늦음 (서머타임 중 8시간)</td></tr>
+<tr><td>브리즈번 · 괌</td><td>1시간 빠름</td></tr>
+<tr><td>시드니·멜버른</td><td>1시간 빠름 (10월~4월 서머타임 중 2시간)</td></tr>
+<tr><td>오클랜드 (뉴질랜드)</td><td>3시간 빠름 (9월~4월 서머타임 중 4시간)</td></tr>
+</table>
+
+<h2>시차 계산 방법</h2>
+<p>모든 나라 시간은 <b>협정 세계시(UTC)</b>에 몇 시간을 더하거나 빼서 정합니다. 한국은 UTC+9, 뉴욕은 겨울 UTC−5·여름 UTC−4입니다. 두 도시의 시차는 두 숫자의 차이라 겨울 뉴욕은 9 − (−5) = 14시간입니다. 현지 시각 = 한국 시각 − 14시간이고, 계산 결과가 0시보다 작아지면 날짜가 하루 전으로 넘어갑니다. 예를 들어 한국 12월 8일 오전 10시는 뉴욕 12월 7일 오후 8시입니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>미국과 한국 시차는 몇 시간인가요?</h3>
+<p>지역마다 다릅니다. 동부(뉴욕·워싱턴·마이애미) 14시간, 중부(시카고·댈러스·휴스턴) 15시간, 서부(LA·샌프란시스코·시애틀) 17시간 늦고, 3월 둘째 일요일~11월 첫째 일요일 서머타임 기간에는 각각 1시간씩 줄어듭니다. 하와이는 서머타임이 없어 1년 내내 19시간 늦습니다.</p>
+<h3>베트남은 한국보다 몇 시간 늦나요?</h3>
+<p>하노이·호찌민·다낭 모두 1년 내내 <b>2시간</b> 늦습니다(UTC+7, 서머타임 없음). 한국 오전 10시는 베트남 오전 8시입니다.</p>
+<h3>호주 시차는 왜 때에 따라 다른가요?</h3>
+<p>호주는 주마다 시간대와 서머타임 여부가 다릅니다. 시드니·멜버른은 평소 1시간 빠르고, 10월 첫째 일요일~4월 첫째 일요일엔 서머타임으로 2시간 빠릅니다. 브리즈번(퀸즐랜드)은 서머타임이 없어 늘 1시간 빠르고, 서호주 퍼스는 오히려 1시간 늦습니다.</p>
+<h3>서머타임이 바뀌는 날 비행기·회의 시간은 어떻게 되나요?</h3>
+<p>항공권과 회의 초대장은 보통 <b>현지 시각</b>으로 적혀 있어 바뀐 시계 기준 그대로입니다. 다만 서머타임 시작일에는 새벽 2시~3시가 없어지고, 끝나는 날에는 새벽 1시~2시가 두 번 지나갑니다. 이 계산기는 없는 시각을 넣으면 1시간 뒤 시각으로, 두 번 있는 시각은 앞의 것(서머타임 시각)으로 계산합니다.</p>
+<h3>캐나다 밴쿠버 시차가 다른 사이트와 다르게 나옵니다.</h3>
+<p>2026년 11월부터 밴쿠버(BC주)와 캘거리(앨버타주)는 겨울에도 시계를 되돌리지 않습니다. 예전 규칙을 쓰는 곳은 겨울 시차를 밴쿠버 17시간·캘거리 16시간으로 보여주지만, 지금은 16시간·15시간이 맞습니다. 위 "2026년부터 밴쿠버·캘거리 시차가 바뀌었습니다"를 참고하세요.</p>
+
+<div class="src">
+  <b>기준과 출처</b> (확인일 2026-12-08)<br>
+  · 미국 서머타임: 15 U.S.C. §260a (2005 에너지정책법, 2007년부터) — <a href="https://www.law.cornell.edu/uscode/text/15/260a" rel="nofollow">Cornell LII</a> · Sunshine Protection Act(H.R.139) 하원 통과·상원 계류 — <a href="https://www.govinfo.gov/app/details/BILLS-119hr139rfs" rel="nofollow">govinfo</a><br>
+  · 유럽 서머타임: EU 지침 2000/84/EC — <a href="https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32000L0084" rel="nofollow">EUR-Lex</a><br>
+  · 브리티시컬럼비아 연중 UTC−7 — <a href="https://www2.gov.bc.ca/gov/content/governments/celebrating-british-columbia/daylight-saving-time" rel="nofollow">BC 주정부</a> · 앨버타 연중 UTC−6(Alberta Time) — <a href="https://www.alberta.ca/albertas-new-time-system" rel="nofollow">앨버타 주정부</a><br>
+  · 국제 시간대 자료: IANA Time Zone Database 2026b — <a href="https://www.iana.org/time-zones/releases/2026b" rel="nofollow">IANA</a><br>
+  · 계산 검증: 38개 도시 2026~2030년 매시간 오프셋을 국제 시간대 자료(ICU)와 대조, 밴쿠버·캘거리는 주정부 발표값으로 별도 검증(<a href="wt.js">wt.js</a> 자체검사).
+</div>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/ratio-calc/">비율 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/acquisition-tax/">취득세 계산기</a> · <a href="/gift-tax/">증여세 계산기</a> · <a href="/elec-calc/">전기요금 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/time-calc/">시간·근무시간 계산기</a> · <a href="/lunar-calc/">음력 양력 변환기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/prepay-calc/">중도상환수수료 계산기</a> · <a href="/installment-calc/">할부 계산기</a> · <a href="/stock-avg/">물타기·평단가 계산기</a> · <a href="/stock-return/">주식 수익률 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/bmr-calc/">기초대사량 계산기</a> · <a href="/ovulation-calc/">배란일·임신 주수 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/insurance-calc/">4대보험 계산기</a> · <a href="/gpa-calc/">학점 계산기</a> · <a href="/ladder-game/">사다리타기</a> · <a href="/spin-wheel/">돌림판 돌리기</a> · <a href="/draw-lots/">제비뽑기·당첨자 추첨</a> · <a href="/unit-convert/">단위 변환기</a> · <a href="/timer/">타이머·스톱워치</a> · <a href="/qr-code/">QR코드 만들기</a> · <a href="/compound-calc/">복리 계산기</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  시각은 이 기기의 시계를 기준으로 계산합니다. 기기 시계가 틀리면 결과도 달라질 수 있습니다. 정부가 시간대·서머타임 규칙을 바꾸면 반영 전까지 차이가 날 수 있으니 항공·법적 기한 같은 중요한 일정은 해당 기관 안내를 함께 확인하세요. 입력한 값은 브라우저 안에서만 계산하고 어디에도 저장·전송하지 않습니다.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/world-time.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="wt.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var WD = ['일', '월', '화', '수', '목', '금', '토'], p2 = function (v) { return String(v).padStart(2, '0'); };
+var SEOUL = CITIES[0];
+function ampm(h, mi) { return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + p2(mi); }
+function dateStr(p) { return (p.mo + 1) + '월 ' + p.d + '일 (' + WD[p.wd] + ')'; }
+// 서울 날짜 대비 하루 전/다음 날
+function dayRel(p, s) { var k = Math.round((Date.UTC(p.y, p.mo, p.d) - Date.UTC(s.y, s.mo, s.d)) / 864e5); return k === 0 ? '' : k < 0 ? ' · 하루 전' : ' · 다음 날'; }
+// 목록: 서울 먼저, 나머지는 이름 그대로
+var opts = CITIES.map(function (c, i) { return '<option value="' + i + '">' + c[0] + ' (' + c[1] + ')</option>'; }).join('');
+$('from').innerHTML = opts; $('to').insertAdjacentHTML('beforeend', opts); $('ma').innerHTML = opts; $('mb').innerHTML = opts;
+$('mb').value = 1; $('to').value = '*';
+// 그리드 만들기(한 번), 매초 시각만 갱신
+$('grid').innerHTML = CITIES.slice(1).map(function (c, i) {
+  return '<div class="city" data-k="' + (c[0] + c[1]).replace(/"/g, '') + '"><b>' + c[0] + '</b><span class="sub">' + c[1] + '</span><div class="t" id="t' + (i + 1) + '"></div><div class="sub" id="d' + (i + 1) + '"></div></div>';
+}).join('');
+function tick() {
+  var now = Date.now(), s = parts(SEOUL, now);
+  $('seoul').textContent = p2(s.h) + ':' + p2(s.mi) + ':' + p2(new Date(now).getUTCSeconds());
+  $('seoulDate').textContent = s.y + '년 ' + dateStr(s) + ' · 서울(한국 표준시 KST, UTC+9) · 한국은 서머타임이 없습니다';
+  CITIES.forEach(function (c, i) {
+    if (!i) return;
+    var p = parts(c, now);
+    $('t' + i).textContent = ampm(p.h, p.mi);
+    $('d' + i).innerHTML = dateStr(p) + '<br>' + fmtDiff(diffSeoul(c, now)) + (isDst(c, now) ? '<span class="dst">서머타임</span>' : '');
+  });
+}
+$('q').addEventListener('input', function () {
+  var q = this.value.replace(/\s/g, '');
+  document.querySelectorAll('.city').forEach(function (el) { el.style.display = !q || el.dataset.k.replace(/\s/g, '').indexOf(q) >= 0 ? '' : 'none'; });
+});
+function readDate(id) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec($(id).value); return m ? [+m[1], +m[2] - 1, +m[3]] : null; }
+function convert() {
+  var from = CITIES[+$('from').value], d = readDate('cd'), tm = /^(\d\d):(\d\d)/.exec($('ct').value);
+  if (!d || !tm) { $('conv').innerHTML = '<tr><td>날짜와 시각을 넣어 주세요</td><td></td></tr>'; $('convNote').textContent = ''; return; }
+  var t = localToUtc(from, d[0], d[1], d[2], +tm[1], +tm[2]), fp = parts(from, t), list = $('to').value === '*' ? CITIES : [CITIES[+$('to').value]];
+  var moved = fp.h !== +tm[1] || fp.mi !== +tm[2];
+  $('conv').innerHTML = '<tr><th>도시</th><th>현지 시각</th></tr>' + list.filter(function (c) { return c !== from; }).map(function (c) {
+    var p = parts(c, t);
+    return '<tr><td>' + c[0] + '<br><span class="sub">' + fmtOff(offsetAt(c, t)) + (isDst(c, t) ? ' 서머타임' : '') + '</span></td><td><b>' + dateStr(p) + ' ' + ampm(p.h, p.mi) + '</b><br><span class="sub">' + (offsetAt(c, t) - offsetAt(from, t) ? fmtDiff(offsetAt(c, t) - offsetAt(from, t)).replace('서울', from[0].split('·')[0]) : '시차 없음') + '</span></td></tr>';
+  }).join('');
+  $('convNote').textContent = (moved ? '입력한 시각은 서머타임 시작으로 시계가 건너뛰는 시간이라 ' + ampm(fp.h, fp.mi) + '로 계산했습니다. ' : '') + '기준: ' + from[0] + ' ' + fp.y + '년 ' + dateStr(fp) + ' ' + ampm(fp.h, fp.mi) + ' (' + fmtOff(offsetAt(from, t)) + (isDst(from, t) ? ', 서머타임' : '') + ')';
+}
+function meeting() {
+  var A = CITIES[+$('ma').value], B = CITIES[+$('mb').value], d = readDate('md');
+  if (!d) { $('mt').innerHTML = ''; return; }
+  var rows = [], both = [];
+  for (var h = 0; h < 24; h++) {
+    var t = localToUtc(A, d[0], d[1], d[2], h, 0), pa = parts(A, t), pb = parts(B, t);
+    if (pa.h !== h) continue; // 서머타임 시작으로 없는 시각
+    var wa = pa.h >= 9 && pa.h < 18, wb = pb.h >= 9 && pb.h < 18, ea = pa.h >= 7 && pa.h < 22, eb = pb.h >= 7 && pb.h < 22;
+    if (wa && wb) both.push(pa.h);
+    rows.push('<tr class="' + (wa && wb ? 'ok' : ea && eb ? 'half' : '') + '"><td>' + ampm(pa.h, 0) + '</td><td>' + ampm(pb.h, pb.mi) + dayRel(pb, pa) + '</td></tr>');
+  }
+  $('mt').innerHTML = '<tr><th>' + A[0] + '</th><th>' + B[0] + '</th></tr>' + rows.join('');
+  $('mnote').textContent = both.length ? '두 도시 모두 업무 시간: ' + A[0].split('·')[0] + ' 기준 ' + ampm(both[0], 0) + ' ~ ' + ampm(both[both.length - 1] + 1, 0) + ' (' + both.length + '시간)' : '두 도시 업무 시간(9~18시)이 겹치지 않습니다. 노란 칸(이른 아침·저녁)을 이용하세요.';
+}
+(function init() {
+  var s = parts(SEOUL, Date.now()), today = s.y + '-' + p2(s.mo + 1) + '-' + p2(s.d);
+  $('cd').value = today; $('md').value = today;
+  tick(); setInterval(tick, 1000); convert(); meeting();
+  ['from', 'to', 'cd', 'ct'].forEach(function (id) { $(id).addEventListener('input', convert); $(id).addEventListener('change', convert); });
+  ['ma', 'mb', 'md'].forEach(function (id) { $(id).addEventListener('input', meeting); $(id).addEventListener('change', meeting); });
+})();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
