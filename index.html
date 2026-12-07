@@ -191,7 +191,7 @@ function tick() {
     if (!i) return;
     var p = parts(c, now);
     $('t' + i).textContent = ampm(p.h, p.mi);
-    $('d' + i).innerHTML = dateStr(p) + '<br>' + fmtDiff(diffSeoul(c, now)) + (isDst(c, now) ? '<span class="dst">서머타임</span>' : '');
+    $('d' + i).innerHTML = dateStr(p) + '<br>' + fmtDiff(diffSeoul(c, now)) + (c[4] && now >= c[4] ? '<span class="dst">연중 고정</span>' : isDst(c, now) ? '<span class="dst">서머타임</span>' : '');
   });
 }
 $('q').addEventListener('input', function () {
@@ -208,7 +208,7 @@ function convert() {
     var p = parts(c, t);
     return '<tr><td>' + c[0] + '<br><span class="sub">' + fmtOff(offsetAt(c, t)) + (isDst(c, t) ? ' 서머타임' : '') + '</span></td><td><b>' + dateStr(p) + ' ' + ampm(p.h, p.mi) + '</b><br><span class="sub">' + (offsetAt(c, t) - offsetAt(from, t) ? fmtDiff(offsetAt(c, t) - offsetAt(from, t)).replace('서울', from[0].split('·')[0]) : '시차 없음') + '</span></td></tr>';
   }).join('');
-  $('convNote').textContent = (moved ? '입력한 시각은 서머타임 시작으로 시계가 건너뛰는 시간이라 ' + ampm(fp.h, fp.mi) + '로 계산했습니다. ' : '') + '기준: ' + from[0] + ' ' + fp.y + '년 ' + dateStr(fp) + ' ' + ampm(fp.h, fp.mi) + ' (' + fmtOff(offsetAt(from, t)) + (isDst(from, t) ? ', 서머타임' : '') + ')';
+  $('convNote').textContent = (moved ? '입력한 시각은 서머타임 시작으로 시계가 건너뛰는 시간이라 1시간 뒤인 ' + ampm(fp.h, fp.mi) + ' 기준으로 계산했습니다. ' : '') + '기준: ' + from[0] + ' ' + fp.y + '년 ' + dateStr(fp) + ' ' + ampm(fp.h, fp.mi) + ' (' + fmtOff(offsetAt(from, t)) + (isDst(from, t) ? ', 서머타임' : '') + ')';
 }
 function meeting() {
   var A = CITIES[+$('ma').value], B = CITIES[+$('mb').value], d = readDate('md');
